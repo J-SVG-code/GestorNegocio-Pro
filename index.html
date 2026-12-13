@@ -66,6 +66,57 @@
         body.gp-dark .bg-emerald-50\/70 { background-color: #064e3b !important; border-color: #065f46 !important; }
         body.gp-dark .text-emerald-950 { color: #a7f3d0 !important; }
     </style>
+
+    <style id="gp-easy-mode-css">
+        .gp-easy-only { display: none; }
+        body.gp-easy-mode .gp-easy-only { display: block; }
+        body.gp-easy-mode .gp-easy-only-flex { display: flex; }
+        body.gp-easy-mode .gp-easy-only-grid { display: grid; }
+        body.gp-easy-mode .gp-easy-hide { display: none !important; }
+
+        /* Ergonomía para lectura cómoda y adultos mayores en Vista Fácil */
+        body.gp-easy-mode #app-main input,
+        body.gp-easy-mode #app-main select,
+        body.gp-easy-mode #app-main textarea {
+            font-size: 0.95rem !important;
+            padding-top: 0.65rem !important;
+            padding-bottom: 0.65rem !important;
+        }
+        body.gp-easy-mode #app-main button {
+            min-height: 42px;
+        }
+        body.gp-easy-mode #app-header button,
+        body.gp-easy-mode #mobile-bottom-nav button {
+            min-height: 40px;
+        }
+
+        /* Modo oscuro para tarjetas de Vista Fácil */
+        body.gp-dark #cuaderno-facil-panel {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        body.gp-dark .gp-easy-action-card {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        body.gp-dark .gp-easy-stat-box {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+        }
+        body.gp-dark .gp-easy-tip {
+            background-color: #172554 !important;
+            border-color: #1e40af !important;
+            color: #dbeafe !important;
+        }
+        body.gp-dark #modal-ayuda-facil-card {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+    </style>
+
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col select-none">
 
@@ -828,6 +879,13 @@
                     <button type="button" id="top-nav-caja" onclick="navegarSeccion('caja')" data-i18n="top_cash" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">💰 Caja</button>
                     <button type="button" id="top-nav-ajustes" onclick="navegarSeccion('ajustes')" data-i18n="top_settings" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">⚙️ Ajustes</button>
                 </nav>
+                <button type="button" id="btn-toggle-vista-facil" onclick="alternarVistaFacil()" title="Cambiar entre Vista Fácil y Vista Completa" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 active:scale-95 transition flex items-center gap-1 text-[11px] font-black shrink-0 shadow-sm">
+                    <span>📖</span>
+                    <span id="lbl-toggle-vista-facil">Vista Fácil</span>
+                </button>
+                <button type="button" id="btn-ayuda-header" onclick="abrirAyudaFacil()" aria-label="Ayuda rápida" title="¿Cómo usar la aplicación?" class="p-2 rounded-xl bg-blue-800 hover:bg-blue-700 active:scale-95 transition flex items-center justify-center w-10 h-10 shrink-0 text-sm font-black">
+                    ❓
+                </button>
                 <button type="button" id="btn-toggle-tema-header" onclick="alternarModoOscuro()" aria-label="Tema" class="p-2 rounded-xl bg-blue-800 hover:bg-blue-700 active:scale-95 transition flex items-center justify-center w-10 h-10 shrink-0 text-base">
                     🌙
                 </button>
@@ -856,6 +914,79 @@
         <!-- ==================== SECCIÓN 1: INICIO Y GRÁFICAS ==================== -->
         <section id="sec-inicio" class="app-section space-y-4">
 
+            <!-- ==================== PANEL CUADERNO FÁCIL (MODO PRINCIPIANTE / ADULTOS MAYORES) ==================== -->
+            <div id="cuaderno-facil-panel" class="gp-easy-only bg-white p-4 md:p-6 rounded-3xl shadow-md border-2 border-blue-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span class="inline-block text-[11px] font-black uppercase tracking-wide bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full mb-1">📖 Modo Cuaderno Fácil</span>
+                        <h2 id="facil-titulo" class="text-lg md:text-xl font-black text-slate-900">¿Qué deseas anotar hoy?</h2>
+                        <p id="facil-subtitulo" class="text-xs md:text-sm text-slate-600">Toca un cuadro grande para empezar. Todas tus funciones completas siguen intactas.</p>
+                    </div>
+                    <button type="button" onclick="abrirAyudaFacil()" class="bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 px-3.5 py-2 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 transition shrink-0">
+                        <span>❓</span>
+                        <span id="facil-btn-ayuda-txt">¿Cómo se usa?</span>
+                    </button>
+                </div>
+
+                <!-- 4 Acciones Principales Grandes -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <button type="button" onclick="irAVentaFacil('contado')" class="gp-easy-action-card text-left bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 p-4 rounded-2xl transition active:scale-[0.99] shadow-sm flex items-start gap-3">
+                        <span class="text-3xl leading-none shrink-0">💵</span>
+                        <div>
+                            <p id="facil-act-venta-t" class="text-base font-black text-emerald-950">Anotar Venta</p>
+                            <p id="facil-act-venta-d" class="text-xs text-slate-700 mt-0.5">Cobra al momento en efectivo, dólares o Pago Móvil.</p>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="irAVentaFacil('fiado')" class="gp-easy-action-card text-left bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 p-4 rounded-2xl transition active:scale-[0.99] shadow-sm flex items-start gap-3">
+                        <span class="text-3xl leading-none shrink-0">📒</span>
+                        <div>
+                            <p id="facil-act-fiado-t" class="text-base font-black text-amber-950">Anotar Fiado</p>
+                            <p id="facil-act-fiado-d" class="text-xs text-slate-700 mt-0.5">Apunta lo que te quedan debiendo y registra abonos.</p>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="navegarSeccion('inventario')" class="gp-easy-action-card text-left bg-blue-50 hover:bg-blue-100 border-2 border-blue-300 p-4 rounded-2xl transition active:scale-[0.99] shadow-sm flex items-start gap-3">
+                        <span class="text-3xl leading-none shrink-0">📦</span>
+                        <div>
+                            <p id="facil-act-inv-t" class="text-base font-black text-blue-950">Mi Mercancía</p>
+                            <p id="facil-act-inv-d" class="text-xs text-slate-700 mt-0.5">Agrega productos, cambia precios y revisa qué falta.</p>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="navegarSeccion('caja')" class="gp-easy-action-card text-left bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 p-4 rounded-2xl transition active:scale-[0.99] shadow-sm flex items-start gap-3">
+                        <span class="text-3xl leading-none shrink-0">💰</span>
+                        <div>
+                            <p id="facil-act-caja-t" class="text-base font-black text-indigo-950">Cuadrar Caja</p>
+                            <p id="facil-act-caja-d" class="text-xs text-slate-700 mt-0.5">Mira cuánto tienes en efectivo, dólares y banco.</p>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Resumen Simple del Día (3 Cifras Claras) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                    <div class="gp-easy-stat-box bg-slate-50 border border-slate-200 p-3.5 rounded-2xl">
+                        <p id="facil-stat-hoy-lbl" class="text-xs font-bold text-slate-600">💵 Vendido hoy</p>
+                        <p id="facil-ventas-hoy" class="text-xl font-black text-emerald-700 mt-0.5">$0.00</p>
+                    </div>
+                    <div class="gp-easy-stat-box bg-slate-50 border border-slate-200 p-3.5 rounded-2xl">
+                        <p id="facil-stat-fiado-lbl" class="text-xs font-bold text-slate-600">📒 Te deben (Fiados)</p>
+                        <p id="facil-fiados-total" class="text-xl font-black text-amber-700 mt-0.5">$0.00</p>
+                    </div>
+                    <button type="button" onclick="navegarSeccion('inventario')" class="gp-easy-stat-box text-left bg-slate-50 hover:bg-slate-100 border border-slate-200 p-3.5 rounded-2xl transition">
+                        <p id="facil-stat-stock-lbl" class="text-xs font-bold text-slate-600">⚠️ Productos por agotarse</p>
+                        <p id="facil-stock-bajo" class="text-xl font-black text-blue-800 mt-0.5">0</p>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                    <p id="facil-footer-hint" class="text-xs text-slate-500">¿Buscas gráficas, punto de equilibrio o reportes PDF?</p>
+                    <button type="button" onclick="alternarVistaFacil(false)" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold transition">
+                        <span id="facil-btn-ver-completa">⚙️ Cambiar a Vista Completa</span>
+                    </button>
+                </div>
+            </div>
+
             <div id="banner-aviso-vencimiento-3d" class="hidden bg-amber-50 border-2 border-amber-400 text-amber-950 p-3.5 rounded-2xl shadow-sm space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                     <span data-i18n="banner_due_3d" class="text-xs font-black">⏰ Recordatorio de Pago (Vence en ≤ 3 días)</span>
@@ -867,7 +998,7 @@
             <div id="panel-alertas-ancladas" class="space-y-2 hidden"></div>
 
             <div class="gp-grid-desktop space-y-4 md:space-y-0">
-                <div id="inicio-resumen-financiero-card" class="bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white p-4 rounded-2xl shadow-lg space-y-3">
+                <div id="inicio-resumen-financiero-card" class="gp-easy-hide bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white p-4 rounded-2xl shadow-lg space-y-3">
                     <div class="flex justify-between items-center gap-2">
                         <h2 data-i18n="home_summary_title" class="text-sm font-extrabold">📊 Resumen Financiero en Vivo</h2>
                         <span id="badge-biz-id" class="text-[10px] font-mono bg-white/15 px-2.5 py-0.5 rounded-full font-bold truncate">ID: --</span>
@@ -901,7 +1032,7 @@
                             </div>
                         </div>
 
-                        <div id="inicio-bloque-equilibrio" class="bg-white/10 p-3 rounded-xl space-y-1.5 text-xs border border-white/15">
+                        <div id="inicio-bloque-equilibrio" class="gp-easy-hide bg-white/10 p-3 rounded-xl space-y-1.5 text-xs border border-white/15">
                             <div class="flex justify-between items-center">
                                 <span data-i18n="eq_title" class="text-[11px] font-bold text-emerald-200">⚖️ Punto de Equilibrio e Indicadores</span>
                                 <span id="res-margen-pct" class="text-[10px] font-black bg-emerald-500/30 text-emerald-200 px-2 py-0.5 rounded-full">Margen: 0%</span>
@@ -949,7 +1080,7 @@
                     </div>
                 </div>
 
-                <div id="inicio-grafica-card" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                <div id="inicio-grafica-card" class="gp-easy-hide bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                     <div class="flex flex-wrap justify-between items-center gap-2">
                         <h3 data-i18n="chart_title" class="text-xs font-extrabold text-slate-800">📈 Ingresos, Gastos y Ganancias/Pérdidas</h3>
                         <select id="inicio-rango-grafica" onchange="actualizarResumenYGraficas()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 font-bold text-slate-800 outline-none">
@@ -965,7 +1096,7 @@
                 </div>
 
                 <div class="space-y-4">
-                    <div id="inicio-top-card" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                    <div id="inicio-top-card" class="gp-easy-hide bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                         <div class="flex flex-wrap justify-between items-center gap-2">
                             <h3 data-i18n="top_title" class="text-xs font-extrabold text-slate-800">🏆 Más Vendidos y Mayor Ganancia</h3>
                             <select id="inicio-rango-top" onchange="actualizarResumenYGraficas()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 font-bold text-slate-800 outline-none">
@@ -987,7 +1118,7 @@
                         </div>
                     </div>
 
-                    <div id="inicio-pdf-card" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2">
+                    <div id="inicio-pdf-card" class="gp-easy-hide bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2">
                         <h3 data-i18n="pdf_report_title" class="text-xs font-extrabold text-slate-800">📄 Reporte Ejecutivo Completo (PDF)</h3>
                         <p data-i18n="pdf_report_desc" class="text-[11px] text-slate-500">Descarga el reporte PDF organizado en cuadros ejecutivos directamente a tu dispositivo.</p>
                         <button type="button" onclick="generarReportePDF()" data-i18n="btn_download_pdf" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-red-700 transition shadow">
@@ -1010,6 +1141,9 @@
 
         <!-- ==================== SECCIÓN 2: INVENTARIO Y CÓDIGOS ==================== -->
         <section id="sec-inventario" class="app-section gp-split-desktop space-y-4 md:space-y-0 hidden">
+            <div class="gp-easy-only gp-easy-tip md:col-span-2 bg-blue-50 border border-blue-200 text-blue-950 px-4 py-2.5 rounded-2xl text-xs font-semibold mb-2">
+                💡 <b>Paso a paso:</b> Escribe el nombre del producto, cuánto te costó, a cómo lo vendes y cuántos tienes. Si quedan 15 o menos, te avisaremos.
+            </div>
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                 <div class="flex justify-between items-center">
                     <h2 data-i18n="reg_prod_title" class="text-sm font-extrabold text-slate-800">📦 Registrar Producto</h2>
@@ -1265,6 +1399,9 @@
 
         <!-- ==================== SECCIÓN 3: VENTAS, FIADOS Y DEVOLUCIONES ==================== -->
         <section id="sec-ventas" class="app-section gp-split-desktop space-y-4 md:space-y-0 hidden">
+            <div class="gp-easy-only gp-easy-tip md:col-span-2 bg-blue-50 border border-blue-200 text-blue-950 px-4 py-2.5 rounded-2xl text-xs font-semibold mb-2">
+                💡 <b>Paso a paso:</b> 1) Elige si es <b>Contado</b> o <b>Fiado</b>. 2) Agrega los productos al carrito. 3) Toca el botón verde para guardar la venta.
+            </div>
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                 <div class="flex justify-between items-center">
                     <h2 data-i18n="sales_section_title" class="text-sm font-extrabold text-slate-800">🤝 Ventas Múltiples, Fiados y Devoluciones</h2>
@@ -1453,6 +1590,9 @@
 
         <!-- ==================== SECCIÓN 4: CAJA MULTIMONEDA, NÓMINA Y DAÑADOS ==================== -->
         <section id="sec-caja" class="app-section gp-split-desktop space-y-4 md:space-y-0 hidden">
+            <div class="gp-easy-only gp-easy-tip md:col-span-2 bg-blue-50 border border-blue-200 text-blue-950 px-4 py-2.5 rounded-2xl text-xs font-semibold mb-2">
+                💡 <b>Tu dinero al día:</b> Aquí ves cuánto efectivo, dólares y dinero en banco tienes, y puedes anotar cualquier gasto o salida de dinero.
+            </div>
             <div class="space-y-4">
                 <div id="caja-turno-card" class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200 space-y-2.5">
                     <div class="flex justify-between items-center gap-2">
@@ -1928,6 +2068,35 @@
     <div id="print-area" class="hidden"></div>
 
     <!-- ==================== FIREBASE SDK ==================== -->
+
+    <!-- ==================== MODAL AYUDA RÁPIDA (VISTA FÁCIL) ==================== -->
+    <div id="modal-ayuda-facil" class="fixed inset-0 z-[87] hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="modal-ayuda-facil-card" class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h3 id="ayuda-facil-titulo" class="text-base font-black text-slate-900">❓ Ayuda Rápida</h3>
+                <button type="button" onclick="cerrarAyudaFacil()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm flex items-center justify-center">✕</button>
+            </div>
+            <p id="ayuda-facil-intro" class="text-xs text-slate-600">Elige lo que quieres hacer y te llevamos directo:</p>
+            <div class="space-y-2.5">
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
+                    <p class="text-xs font-black text-emerald-950">1. ¿Cómo anoto una venta rápida?</p>
+                    <p class="text-[11px] text-slate-700">Toca <b>Anotar Venta</b>, elige el producto, pon la cantidad, toca <b>Agregar al Carrito</b> y luego guarda el cobro.</p>
+                    <button type="button" onclick="cerrarAyudaFacil(); irAVentaFacil('contado');" class="mt-1 bg-emerald-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">Ir a Anotar Venta →</button>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
+                    <p class="text-xs font-black text-amber-950">2. ¿Cómo anoto un fiado o un abono?</p>
+                    <p class="text-[11px] text-slate-700">Toca <b>Anotar Fiado</b>, escribe o elige el nombre del cliente, agrega los productos y guarda. Ahí mismo puedes anotar cuando te paguen.</p>
+                    <button type="button" onclick="cerrarAyudaFacil(); irAVentaFacil('fiado');" class="mt-1 bg-amber-500 text-slate-950 text-[11px] font-bold px-3 py-1.5 rounded-xl">Ir a Anotar Fiado →</button>
+                </div>
+                <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200 space-y-1">
+                    <p class="text-xs font-black text-blue-950">3. ¿Quieres ver el recorrido guiado paso a paso?</p>
+                    <p class="text-[11px] text-slate-700">Te mostramos cada botón de la pantalla con una explicación sencilla.</p>
+                    <button type="button" onclick="cerrarAyudaFacil(); iniciarGuiaRapida(true);" class="mt-1 bg-blue-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">Iniciar Recorrido Guiado →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
         import {
@@ -4042,6 +4211,7 @@
             if (typeof actualizarLabelsUnidadProducto === 'function') actualizarLabelsUnidadProducto();
             if (typeof actualizarIndicadorConexion === 'function') actualizarIndicadorConexion();
             if (typeof aplicarModoOscuro === 'function') aplicarModoOscuro(localStorage.getItem('gp_theme') === 'dark');
+            if (typeof aplicarVistaFacil === 'function') aplicarVistaFacil(obtenerEstadoVistaFacil());
             renderizarTodo();
         }
 
@@ -9744,6 +9914,7 @@
             renderSolicitudesQRParaDueno();
             renderSuscripcion();
             aplicarPermisosRolUI();
+            if (typeof actualizarResumenVistaFacil === 'function') actualizarResumenVistaFacil();
         }
 
         // ==================== GUÍA RÁPIDA PASO A PASO (NUEVOS INTEGRANTES) ====================
@@ -9763,20 +9934,26 @@
                     prev: '← Anterior',
                     next: 'Siguiente →',
                     finish: '¡Entendido, empezar! ✓',
-                    s1_t: '¡Bienvenido a GestorPro!',
+                    s1_t: '¡Bienvenido a GestorPro! (Vista Fácil)',
                     s1_d: role === 'dueno'
-                        ? 'Aquí ves el estado de tu negocio (ABIERTO/CERRADO), la sincronización en la nube (SYNC) y tu resumen financiero en vivo.'
-                        : 'Aquí puedes ver el estado del negocio (ABIERTO/CERRADO) y la sincronización en tiempo real con el equipo.',
-                    s2_t: 'Inventario y Precios',
-                    s2_d: 'Registra productos rápido con nombre, precios y cantidad, escanea códigos de barras con la cámara y recibe alertas cuando queden ≤15 unidades.',
-                    s3_t: 'Ventas, Fiados y Tickets',
-                    s3_d: 'Agrega productos al carrito con un toque, cobra en moneda local, USD o Pago Móvil, lleva fiados y envía tickets por WhatsApp o impresora.',
-                    s4_t: 'Caja Multimoneda y Gastos',
-                    s4_d: 'Controla por separado el efectivo local, dólares y banco; además registra pagos, gastos operativos o productos dañados.',
-                    s5_t: 'Menú, Ajustes y Ayuda',
-                    s5_d: role === 'dueno'
-                        ? 'En el menú (⋮) puedes fijar tu tasa BCV, configurar el IVA, invitar empleados por QR o volver a abrir esta guía cuando quieras.'
-                        : 'En el menú (⋮) puedes cambiar el idioma o volver a ver esta guía rápida en cualquier momento.'
+                        ? 'En el botón verde de arriba puedes alternar entre "Vista Fácil" (botones grandes como un cuaderno) y "Vista Completa" (gráficas y reportes). También ves si tu negocio está ABIERTO o CERRADO.'
+                        : 'En el botón de arriba puedes usar "Vista Fácil" para trabajar con botones grandes y claros, y ver en todo momento si el negocio está ABIERTO o CERRADO.',
+                    s2_t: 'Tu Mercancía y Códigos de Barra',
+                    s2_d: 'Guarda tus productos con costo, precio al detal o al mayor y cantidad. Puedes escanear códigos de barras con la cámara y la app te avisa cuando queden 15 unidades o menos.',
+                    s3_t: 'Anotar Ventas y Enviar Tickets',
+                    s3_d: 'Agrega productos al carrito (o usa "⚡ Rápida" para cobrar en segundos). Acepta efectivo en bolívares, dólares, Pago Móvil o pago mixto, y envía el recibo por WhatsApp o impresora.',
+                    s4_t: 'Fiados (Créditos) y Abonos',
+                    s4_d: 'Si un cliente te queda debiendo, elige la modalidad "Fiado". Quedará anotado en su cuenta para que registres cada abono cuando te vaya pagando, o hagas presupuestos.',
+                    s5_t: 'Caja Multimoneda, Turnos y Gastos',
+                    s5_d: 'Controla por separado el efectivo local, los dólares y el dinero en banco. También puedes abrir o cerrar turno de caja, anotar gastos del día o registrar productos dañados.',
+                    s6_t: 'Gráficas, Punto de Equilibrio y PDF',
+                    s6_d: 'Cuando pases a "Vista Completa", podrás ver tus gráficas de ventas y ganancias, los productos más vendidos, tu punto de equilibrio y descargar reportes en PDF o Excel.',
+                    s7_t: 'Conectar Empleados o Socios por QR',
+                    s7_d: 'En "Sincronizar", genera un código QR para que tu equipo entre desde su teléfono y decide exactamente qué pantallas puede ver cada persona.',
+                    s8_t: 'Tasa BCV, Ajustes y Ayuda Siempre Lista',
+                    s8_d: role === 'dueno'
+                        ? 'En Ajustes cambias la tasa del dólar (BCV), horario, IVA o respaldos. Y siempre que tengas dudas, toca el botón "❓" arriba para volver a ver esta guía.'
+                        : 'En el menú puedes cambiar el idioma o tema oscuro, y siempre que necesites ayuda toca el botón "❓" de arriba para abrir esta guía.'
                 },
                 en: {
                     stepOf: (a, b) => `Step ${a} of ${b}`,
@@ -9784,20 +9961,26 @@
                     prev: '← Back',
                     next: 'Next →',
                     finish: 'Got it, start! ✓',
-                    s1_t: 'Welcome to GestorPro!',
+                    s1_t: 'Welcome to GestorPro! (Easy View)',
                     s1_d: role === 'dueno'
-                        ? 'Here you see your business status (OPEN/CLOSED), cloud sync (SYNC), and your live financial summary.'
-                        : 'Here you can check the business status (OPEN/CLOSED) and real-time sync with your team.',
-                    s2_t: 'Inventory & Prices',
-                    s2_d: 'Register products quickly, scan barcodes with your camera, and get low-stock alerts when ≤15 units remain.',
-                    s3_t: 'Sales, Credits & Receipts',
-                    s3_d: 'Add products to the cart with one tap, accept local cash, USD, or bank payments, manage credits, and share WhatsApp or printed receipts.',
-                    s4_t: 'Multi-Currency Cash & Expenses',
-                    s4_d: 'Track local cash, USD, and bank balances separately, plus record expenses, payroll, or damaged items.',
-                    s5_t: 'Menu, Settings & Help',
-                    s5_d: role === 'dueno'
-                        ? 'Open the menu (⋮) to set your exchange rate, configure tax, invite team members via QR, or replay this guide anytime.'
-                        : 'Open the menu (⋮) to switch language or replay this quick guide anytime.'
+                        ? 'Use the green button at the top to switch between "Easy View" (large notebook-style buttons) and "Full View" (charts & reports). You can also see if your store is OPEN or CLOSED.'
+                        : 'Use the top button to work in "Easy View" with large, clear buttons, and check whether the store is OPEN or CLOSED.',
+                    s2_t: 'Your Inventory & Barcodes',
+                    s2_d: 'Save products with cost, retail or wholesale price, and stock count. Scan barcodes with your camera and get low-stock alerts at 15 units or fewer.',
+                    s3_t: 'Record Sales & Share Receipts',
+                    s3_d: 'Add items to the cart (or use "⚡ Quick" to sell in seconds). Accept local cash, USD, mobile transfers, or split payments, and send receipts via WhatsApp or printer.',
+                    s4_t: 'Customer Credits & Payments',
+                    s4_d: 'When a customer buys on credit, select "Credit". Their balance stays saved so you can record partial payments anytime or create quotes.',
+                    s5_t: 'Multi-Currency Cash, Shifts & Expenses',
+                    s5_d: 'Track local cash, USD, and bank balances separately. Open or close cash shifts, record daily expenses, or log damaged items.',
+                    s6_t: 'Charts, Break-Even & PDF Reports',
+                    s6_d: 'Switch to "Full View" anytime to see sales and profit charts, top-selling products, break-even progress, and download PDF or Excel reports.',
+                    s7_t: 'Connect Team Members via QR',
+                    s7_d: 'In "Sync", generate a QR code so employees or partners can join from their phone with custom screen permissions.',
+                    s8_t: 'Exchange Rate, Settings & Instant Help',
+                    s8_d: role === 'dueno'
+                        ? 'In Settings you can update the exchange rate, store hours, tax, and backups. Tap the "❓" button at the top anytime to replay this guide.'
+                        : 'Open the menu to change language or dark mode, and tap "❓" at the top whenever you need this guide again.'
                 },
                 pt: {
                     stepOf: (a, b) => `Passo ${a} de ${b}`,
@@ -9805,20 +9988,26 @@
                     prev: '← Anterior',
                     next: 'Próximo →',
                     finish: 'Entendi, começar! ✓',
-                    s1_t: 'Bem-vindo ao GestorPro!',
+                    s1_t: 'Bem-vindo ao GestorPro! (Modo Fácil)',
                     s1_d: role === 'dueno'
-                        ? 'Aqui você vê o status do negócio (ABERTO/FECHADO), a sincronização na nuvem (SYNC) e seu resumo financeiro ao vivo.'
-                        : 'Aqui você acompanha o status do negócio (ABERTO/FECHADO) e a sincronização em tempo real com a equipe.',
-                    s2_t: 'Estoque e Preços',
-                    s2_d: 'Cadastre produtos rapidamente, leia códigos de barras com a câmera e receba alertas quando restarem ≤15 unidades.',
-                    s3_t: 'Vendas, Fiados e Cupons',
-                    s3_d: 'Adicione produtos ao carrinho com um toque, receba em moeda local, USD ou banco, controle fiados e envie cupons no WhatsApp.',
-                    s4_t: 'Caixa Multimoeda e Despesas',
-                    s4_d: 'Controle separadamente dinheiro local, dólares e banco, além de registrar despesas, pagamentos ou itens danificados.',
-                    s5_t: 'Menu, Ajustes e Ajuda',
-                    s5_d: role === 'dueno'
-                        ? 'No menu (⋮) você define a taxa de câmbio, configura impostos, convida sua equipe por QR ou reabre este guia quando quiser.'
-                        : 'No menu (⋮) você pode mudar o idioma ou rever este guia rápido a qualquer momento.'
+                        ? 'No botão verde acima você alterna entre "Modo Fácil" (botões grandes tipo caderno) e "Modo Completo" (gráficos e relatórios), além de ver se a loja está ABERTA ou FECHADA.'
+                        : 'Use o botão acima para trabalhar no "Modo Fácil" com botões grandes e claros, e veja se o negócio está ABERTO ou FECHADO.',
+                    s2_t: 'Seu Estoque e Códigos de Barras',
+                    s2_d: 'Cadastre produtos com custo, preço de varejo ou atacado e quantidade. Leia códigos de barras com a câmera e receba alertas com 15 unidades ou menos.',
+                    s3_t: 'Anotar Vendas e Enviar Comprovantes',
+                    s3_d: 'Adicione produtos ao carrinho (ou use "⚡ Rápida"). Receba em dinheiro local, dólar, transferência ou pagamento misto e envie o recibo no WhatsApp ou impressora.',
+                    s4_t: 'Fiados (Créditos) e Pagamentos',
+                    s4_d: 'Quando o cliente comprar fiado, selecione "Fiado". O saldo fica salvo para você registrar cada pagamento aos poucos ou fazer orçamentos.',
+                    s5_t: 'Caixa Multimoeda, Turnos e Despesas',
+                    s5_d: 'Acompanhe separadamente dinheiro local, dólares e banco. Abra ou feche turnos de caixa, anote despesas do dia ou itens danificados.',
+                    s6_t: 'Gráficos, Ponto de Equilíbrio e PDF',
+                    s6_d: 'Ao mudar para "Modo Completo", veja gráficos de vendas e lucros, produtos mais vendidos, ponto de equilíbrio e baixe relatórios em PDF ou Excel.',
+                    s7_t: 'Conectar Equipe ou Sócios por QR',
+                    s7_d: 'Em "Sincronizar", gere um QR Code para sua equipe entrar pelo celular com permissões personalizadas.',
+                    s8_t: 'Taxa de Câmbio, Ajustes e Ajuda',
+                    s8_d: role === 'dueno'
+                        ? 'Nos Ajustes você atualiza a taxa de câmbio, horário, impostos e backups. Sempre que precisar, toque no botão "❓" acima para rever este guia.'
+                        : 'No menu você pode mudar o idioma ou tema escuro e tocar em "❓" acima sempre que quiser ver este guia.'
                 }
             }[lang];
 
@@ -9828,7 +10017,7 @@
                 titulo: textos.s1_t,
                 desc: textos.s1_d,
                 sec: perms.inicio ? 'inicio' : null,
-                targetSelector: '#app-header'
+                targetSelector: '#btn-toggle-vista-facil'
             });
 
             if (role === 'dueno' || perms.inventario) {
@@ -9843,30 +10032,57 @@
 
             if (role === 'dueno' || perms.ventas) {
                 pasos.push({
-                    icon: '🤝',
+                    icon: '💵',
                     titulo: textos.s3_t,
                     desc: textos.s3_d,
                     sec: 'ventas',
                     targetSelector: window.innerWidth >= 1024 ? '#top-nav-ventas' : '#mnav-ventas'
+                });
+                pasos.push({
+                    icon: '📒',
+                    titulo: textos.s4_t,
+                    desc: textos.s4_d,
+                    sec: 'ventas',
+                    targetSelector: '#venta-tipo'
                 });
             }
 
             if (role === 'dueno' || perms.caja) {
                 pasos.push({
                     icon: '💰',
-                    titulo: textos.s4_t,
-                    desc: textos.s4_d,
+                    titulo: textos.s5_t,
+                    desc: textos.s5_d,
                     sec: 'caja',
                     targetSelector: window.innerWidth >= 1024 ? '#top-nav-caja' : '#mnav-caja'
                 });
             }
 
+            if (role === 'dueno' || perms.inicio) {
+                pasos.push({
+                    icon: '📊',
+                    titulo: textos.s6_t,
+                    desc: textos.s6_d,
+                    sec: 'inicio',
+                    targetSelector: window.innerWidth >= 1024 ? '#top-nav-inicio' : '#mnav-inicio'
+                });
+            }
+
+            if (role === 'dueno' || perms.sync) {
+                pasos.push({
+                    icon: '📱',
+                    titulo: textos.s7_t,
+                    desc: textos.s7_d,
+                    sec: 'sincronizar',
+                    targetSelector: '#app-header'
+                });
+            }
+
             pasos.push({
                 icon: '⚙️',
-                titulo: textos.s5_t,
-                desc: textos.s5_d,
-                sec: 'inicio',
-                targetSelector: 'button[aria-label="Menú"]'
+                titulo: textos.s8_t,
+                desc: textos.s8_d,
+                sec: perms.inicio ? 'inicio' : null,
+                targetSelector: '#btn-ayuda-header'
             });
 
             return { pasos, textos };
@@ -10524,6 +10740,164 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             });
+        }
+
+
+        // ==================== MODO CUADERNO FÁCIL (NO DESTRUCTIVO) ====================
+        function obtenerEstadoVistaFacil() {
+            const val = localStorage.getItem('gp_easy_mode');
+            if (val === null) return true; // Activado por defecto para facilitar el primer uso
+            return val === '1';
+        }
+
+        function aplicarVistaFacil(activo) {
+            const esFacil = Boolean(activo);
+            document.body.classList.toggle('gp-easy-mode', esFacil);
+
+            const btn = document.getElementById('btn-toggle-vista-facil');
+            const lbl = document.getElementById('lbl-toggle-vista-facil');
+            const dictTextos = {
+                es: { facil: 'Vista Fácil', completa: 'Vista Completa' },
+                en: { facil: 'Easy View', completa: 'Full View' },
+                pt: { facil: 'Modo Fácil', completa: 'Modo Completo' }
+            };
+            const t = dictTextos[currentLang] || dictTextos.es;
+
+            if (lbl) {
+                lbl.innerText = esFacil ? t.facil : t.completa;
+            }
+            if (btn) {
+                btn.className = esFacil
+                    ? 'px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 active:scale-95 transition flex items-center gap-1 text-[11px] font-black shrink-0 shadow-sm'
+                    : 'px-2.5 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white active:scale-95 transition flex items-center gap-1 text-[11px] font-black shrink-0 shadow-sm border border-blue-400/50';
+            }
+            actualizarTextosVistaFacil();
+            actualizarResumenVistaFacil();
+        }
+
+        function alternarVistaFacil(forzarValor) {
+            const nuevo = typeof forzarValor === 'boolean' ? forzarValor : !document.body.classList.contains('gp-easy-mode');
+            localStorage.setItem('gp_easy_mode', nuevo ? '1' : '0');
+            aplicarVistaFacil(nuevo);
+        }
+
+        function actualizarTextosVistaFacil() {
+            const textos = {
+                es: {
+                    titulo: '¿Qué deseas anotar hoy?',
+                    subtitulo: 'Toca un cuadro grande para empezar. Todas tus funciones completas siguen intactas.',
+                    ayuda: '¿Cómo se usa?',
+                    vT: 'Anotar Venta', vD: 'Cobra al momento en efectivo, dólares o Pago Móvil.',
+                    fT: 'Anotar Fiado', fD: 'Apunta lo que te quedan debiendo y registra abonos.',
+                    iT: 'Mi Mercancía', iD: 'Agrega productos, cambia precios y revisa qué falta.',
+                    cT: 'Cuadrar Caja', cD: 'Mira cuánto tienes en efectivo, dólares y banco.',
+                    sHoy: '💵 Vendido hoy', sFiado: '📒 Te deben (Fiados)', sStock: '⚠️ Productos por agotarse',
+                    hint: '¿Buscas gráficas, punto de equilibrio o reportes PDF?',
+                    btnComp: '⚙️ Cambiar a Vista Completa'
+                },
+                en: {
+                    titulo: 'What would you like to record today?',
+                    subtitulo: 'Tap a large card to begin. All your advanced features remain intact.',
+                    ayuda: 'How does it work?',
+                    vT: 'Record Sale', vD: 'Charge right away in cash, USD, or mobile transfer.',
+                    fT: 'Record Credit', fD: 'Track what customers owe you and record payments.',
+                    iT: 'My Inventory', iD: 'Add products, update prices, and check low stock.',
+                    cT: 'Cash Register', cD: 'See your cash, USD, and bank balances at a glance.',
+                    sHoy: '💵 Sold today', sFiado: '📒 Owed to you', sStock: '⚠️ Low-stock items',
+                    hint: 'Looking for charts, break-even point, or PDF reports?',
+                    btnComp: '⚙️ Switch to Full View'
+                },
+                pt: {
+                    titulo: 'O que você deseja anotar hoje?',
+                    subtitulo: 'Toque em um quadro grande para começar. Todas as funções completas continuam intactas.',
+                    ayuda: 'Como usar?',
+                    vT: 'Anotar Venda', vD: 'Receba na hora em dinheiro, dólares ou transferência.',
+                    fT: 'Anotar Fiado', fD: 'Anote o que os clientes devem e registre pagamentos.',
+                    iT: 'Minha Mercadoria', iD: 'Adicione produtos, ajuste preços e veja o que falta.',
+                    cT: 'Fechar Caixa', cD: 'Veja quanto há em dinheiro, dólares e banco.',
+                    sHoy: '💵 Vendido hoje', sFiado: '📒 Devem a você', sStock: '⚠️ Produtos acabando',
+                    hint: 'Procura gráficos, ponto de equilíbrio ou relatórios em PDF?',
+                    btnComp: '⚙️ Mudar para Modo Completo'
+                }
+            };
+            const t = textos[currentLang] || textos.es;
+            const map = {
+                'facil-titulo': t.titulo,
+                'facil-subtitulo': t.subtitulo,
+                'facil-btn-ayuda-txt': t.ayuda,
+                'facil-act-venta-t': t.vT,
+                'facil-act-venta-d': t.vD,
+                'facil-act-fiado-t': t.fT,
+                'facil-act-fiado-d': t.fD,
+                'facil-act-inv-t': t.iT,
+                'facil-act-inv-d': t.iD,
+                'facil-act-caja-t': t.cT,
+                'facil-act-caja-d': t.cD,
+                'facil-stat-hoy-lbl': t.sHoy,
+                'facil-stat-fiado-lbl': t.sFiado,
+                'facil-stat-stock-lbl': t.sStock,
+                'facil-footer-hint': t.hint,
+                'facil-btn-ver-completa': t.btnComp
+            };
+            Object.entries(map).forEach(([id, val]) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = val;
+            });
+        }
+
+        function actualizarResumenVistaFacil() {
+            const st = typeof obtenerTiendaActiva === 'function' ? obtenerTiendaActiva() : null;
+            if (!st) return;
+
+            const inicioHoy = new Date();
+            inicioHoy.setHours(0, 0, 0, 0);
+            const hoyMs = inicioHoy.getTime();
+
+            const ventasHoy = (st.ventas || []).reduce((acc, v) => {
+                if (!v || v.tipo === 'devolucion') return acc;
+                const fechaMs = v.fecha ? new Date(v.fecha).getTime() : (v.timestamp || 0);
+                if (fechaMs >= hoyMs) {
+                    return acc + (parseFloat(v.totalUsd) || 0);
+                }
+                return acc;
+            }, 0);
+
+            const elHoy = document.getElementById('facil-ventas-hoy');
+            if (elHoy) elHoy.innerText = `$${ventasHoy.toFixed(2)}`;
+
+            const elFiados = document.getElementById('facil-fiados-total');
+            const resDeudas = document.getElementById('res-deudas');
+            if (elFiados && resDeudas) {
+                elFiados.innerText = resDeudas.innerText || '$0.00';
+            }
+
+            const bajos = (st.inventario || []).filter(p => (parseFloat(p.stock) || 0) <= 15).length;
+            const elStock = document.getElementById('facil-stock-bajo');
+            if (elStock) {
+                elStock.innerText = String(bajos);
+            }
+        }
+
+        function irAVentaFacil(tipo) {
+            navegarSeccion('ventas');
+            const sel = document.getElementById('venta-tipo');
+            if (sel && (tipo === 'contado' || tipo === 'fiado' || tipo === 'devolucion')) {
+                sel.value = tipo;
+                if (typeof toggleCamposVenta === 'function') {
+                    toggleCamposVenta(tipo);
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function abrirAyudaFacil() {
+            const modal = document.getElementById('modal-ayuda-facil');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function cerrarAyudaFacil() {
+            const modal = document.getElementById('modal-ayuda-facil');
+            if (modal) modal.classList.add('hidden');
         }
 
         (async function initApp() {

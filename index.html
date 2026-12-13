@@ -280,6 +280,17 @@
                     <span data-i18n="pm_sub" class="font-bold text-slate-800">💳 Ver Sección de Suscripción</span>
                     <input type="checkbox" id="pmi-suscripcion" class="w-4 h-4 rounded">
                 </label>
+                <div class="bg-blue-50/80 p-3 rounded-xl border border-blue-200 space-y-2">
+                    <div>
+                        <label for="pmi-caja-asignada" class="block text-[11px] font-extrabold text-blue-950 mb-1">🖥️ Número / Nombre de Caja Asignada (Plan 2+)</label>
+                        <input type="text" id="pmi-caja-asignada" class="w-full p-2 text-xs border border-blue-300 rounded-xl bg-white font-bold text-slate-900" placeholder="Ej. Caja 1, Caja 2, Caja 3">
+                        <p class="text-[10px] text-blue-800 mt-1">El empleado solo podrá abrir y vender en esta caja. Si dos comparten la misma, el segundo debe esperar a que el primero cierre.</p>
+                    </div>
+                    <label id="pmi-asignar-cajas-wrap" class="flex items-center justify-between bg-white p-2 rounded-xl border border-blue-200 cursor-pointer">
+                        <span class="font-bold text-blue-950 text-[11px]">🛡️ Autorizar asignar cajas y ver arqueos de otros</span>
+                        <input type="checkbox" id="pmi-asignar-cajas" class="w-4 h-4 rounded">
+                    </label>
+                </div>
             </div>
             <div class="flex gap-2 pt-2">
                 <button type="button" onclick="cerrarModalPermisosMiembro()" data-i18n="btn_cancel" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
@@ -1619,30 +1630,50 @@
                 💡 <b>Tu dinero al día:</b> Aquí ves cuánto efectivo, dólares y dinero en banco tienes, y puedes anotar cualquier gasto o salida de dinero.
             </div>
             <div class="space-y-4">
-                <div id="caja-turno-card" class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200 space-y-2.5">
+                <div id="caja-turno-card" class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200 space-y-3">
                     <div class="flex justify-between items-center gap-2">
                         <h2 data-i18n="shift_title" class="text-xs font-extrabold text-blue-950">🏪 Control de Caja / Turno Activo</h2>
                         <span id="turno-estado-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">SIN TURNO</span>
                     </div>
+                    <div id="turno-asignacion-info" class="hidden text-[11px] bg-indigo-50 text-indigo-950 border border-indigo-200 px-3 py-2 rounded-xl font-bold"></div>
                     <div id="turno-abrir-box" class="space-y-2 text-xs">
                         <div class="grid grid-cols-3 gap-2">
-                            <input type="text" id="turno-nombre-caja" data-i18n-placeholder="ph_shift_name" class="col-span-1 p-2 text-xs border rounded-xl" placeholder="Caja 1 / Cajero">
+                            <input type="text" id="turno-nombre-caja" data-i18n-placeholder="ph_shift_name" class="col-span-1 p-2 text-xs border rounded-xl font-bold" placeholder="Caja 1 / Cajero">
                             <input type="number" step="0.01" id="turno-base-local" data-i18n-placeholder="ph_shift_base_local" class="p-2 text-xs border rounded-xl" placeholder="Base Bs.">
                             <input type="number" step="0.01" id="turno-base-usd" data-i18n-placeholder="ph_shift_base_usd" class="p-2 text-xs border rounded-xl" placeholder="Base USD">
                         </div>
-                        <button type="button" onclick="abrirTurnoCaja()" class="w-full bg-blue-900 text-white font-bold py-2 rounded-xl text-xs hover:bg-blue-800 transition">
+                        <button type="button" id="btn-abrir-turno-caja" onclick="abrirTurnoCaja()" class="w-full bg-blue-900 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-blue-800 transition">
                             🔓 Abrir Turno de Caja
                         </button>
                     </div>
                     <div id="turno-activo-box" class="hidden space-y-2 text-xs">
-                        <p id="turno-activo-info" class="text-[11px] bg-blue-50 text-blue-950 p-2.5 rounded-xl border border-blue-200 font-semibold"></p>
+                        <p id="turno-activo-info" class="text-[11px] bg-blue-50 text-blue-950 p-2.5 rounded-xl border border-blue-200 font-semibold leading-relaxed"></p>
                         <div class="grid grid-cols-2 gap-2">
                             <input type="number" step="0.01" id="turno-conteo-local" data-i18n-placeholder="ph_shift_count_local" class="p-2 text-xs border rounded-xl" placeholder="Efectivo contado Bs.">
                             <input type="number" step="0.01" id="turno-conteo-usd" data-i18n-placeholder="ph_shift_count_usd" class="p-2 text-xs border rounded-xl" placeholder="Efectivo contado USD">
                         </div>
-                        <button type="button" onclick="cerrarTurnoCaja()" class="w-full bg-amber-600 text-white font-extrabold py-2 rounded-xl text-xs hover:bg-amber-700 transition">
+                        <button type="button" onclick="cerrarTurnoCaja()" class="w-full bg-amber-600 text-white font-extrabold py-2.5 rounded-xl text-xs hover:bg-amber-700 transition">
                             🔒 Cerrar Turno y Guardar Arqueo
                         </button>
+                    </div>
+
+                    <!-- Panel Supervisor (Dueño o Encargado autorizado): Cajas Abiertas en Vivo + Historial -->
+                    <div id="caja-supervisor-panel" class="hidden pt-3 border-t border-slate-200 space-y-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-[11px] font-black text-slate-800 uppercase tracking-wide">🟢 Cajas Abiertas Ahora</h3>
+                                <span id="badge-cajas-abiertas-count" class="text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">0 activas</span>
+                            </div>
+                            <div id="lista-cajas-abiertas-supervisor" class="space-y-2"></div>
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-slate-200">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="text-[11px] font-black text-slate-800 uppercase tracking-wide">📋 Historial de Cierres y Arqueos</h3>
+                                <input type="text" id="filtro-historial-turnos" oninput="renderTurnoCaja()" class="p-1.5 text-[11px] border rounded-lg bg-slate-50 w-40" placeholder="Filtrar caja o cajero...">
+                            </div>
+                            <div id="lista-historial-turnos-caja" class="space-y-2 max-h-80 overflow-y-auto pr-0.5"></div>
+                        </div>
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
@@ -1919,6 +1950,16 @@
                     <button id="btn-toggle-apertura-negocio" type="button" onclick="alternarAperturaManualNegocio()" class="w-full bg-amber-600 text-white font-extrabold py-2.5 rounded-xl text-xs hover:bg-amber-700 transition shadow-sm">
                         🔒 Cerrar Negocio Ahora
                     </button>
+
+                    <div id="owner-multicaja-config-box" class="hidden pt-2 border-t border-slate-100 space-y-1.5">
+                        <label class="flex items-center gap-2 text-xs font-extrabold text-blue-950 cursor-pointer">
+                            <input type="checkbox" id="chk-exigir-caja-vender" onchange="guardarConfigExigirCaja()" class="w-4 h-4 rounded shrink-0">
+                            <span>🔒 Exigir que los empleados abran su caja antes de poder vender (Plan 2+)</span>
+                        </label>
+                        <p class="text-[10px] text-slate-500 font-semibold">
+                            Si está activo, ningún empleado podrá cobrar o fiar sin haber abierto primero su turno en la caja que le asignaste.
+                        </p>
+                    </div>
 
                     <div id="owner-schedule-config" class="pt-2 border-t border-slate-100 space-y-2">
                         <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
@@ -4634,7 +4675,8 @@
                     sync: true,
                     pdf: true,
                     abrirCerrar: true,
-                    suscripcion: true
+                    suscripcion: true,
+                    asignarCajas: true
                 };
             }
             return {
@@ -6457,10 +6499,18 @@
 
             const esDueno = role === 'dueno';
             const esDuenoOSocio = role === 'dueno' || role === 'socio';
-            ['owner-fx-box', 'owner-capital-box', 'owner-iva-box', 'owner-stores-box', 'owner-team-control-box', 'owner-schedule-config'].forEach(id => {
+            ['owner-fx-box', 'owner-capital-box', 'owner-iva-box', 'owner-stores-box', 'owner-schedule-config'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.toggle('hidden', !esDuenoOSocio);
             });
+            const teamBox = document.getElementById('owner-team-control-box');
+            if (teamBox) teamBox.classList.toggle('hidden', !(esDuenoOSocio || perms.asignarCajas));
+            const multiCajaCfgBox = document.getElementById('owner-multicaja-config-box');
+            if (multiCajaCfgBox) {
+                multiCajaCfgBox.classList.toggle('hidden', !(esDuenoOSocio && tieneAccesoPlan2Plus(st)));
+                const chkExigir = document.getElementById('chk-exigir-caja-vender');
+                if (chkExigir) chkExigir.checked = Boolean(st && st.exigirCajaParaVender);
+            }
 
             const btnToggleApertura = document.getElementById('btn-toggle-apertura-negocio');
             if (btnToggleApertura) {
@@ -8127,6 +8177,13 @@
             if (deviceSession.role !== 'dueno' && !perms.ventas) {
                 return mostrarAviso('No tienes permiso para registrar ventas o fiados.', 'Acceso Restringido');
             }
+            if (tieneAccesoPlan2Plus(st) && st.exigirCajaParaVender && deviceSession.role === 'empleado') {
+                const turnoMio = obtenerTurnoActivoUsuario(st);
+                if (!turnoMio) {
+                    return mostrarAviso('🔒 El dueño exige abrir tu caja antes de poder vender. Ve a la pestaña Caja y abre tu turno primero.', 'Caja Cerrada');
+                }
+            }
+            const ctxCaja = obtenerContextoCajaActual(st);
 
             if (carritoVenta.length === 0) {
                 return mostrarAviso(dict.dyn_cart_empty || 'Debes agregar al menos un producto al carrito antes de procesar la operación.', 'Carrito Vacío');
@@ -8274,6 +8331,10 @@
                         cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta' || metodo === 'banco') ? 'banco' : 'efectivo_local'),
                         montoUsd: abonoAplicadoUsd,
                         descripcion: `Abono inicial fiado: ${cliente}`,
+                        turnoId: ctxCaja.turnoId,
+                        cajaNombre: ctxCaja.cajaNombre,
+                        cajeroUid: ctxCaja.cajeroUid,
+                        cajeroEmail: ctxCaja.cajeroEmail,
                         fecha: Date.now()
                     });
                 }
@@ -8329,6 +8390,10 @@
                     gananciaUsd: gananciaOperacionUsd,
                     metodoPago: metodo,
                     comprobante,
+                    turnoId: ctxCaja.turnoId,
+                    cajaNombre: ctxCaja.cajaNombre,
+                    cajeroUid: ctxCaja.cajeroUid,
+                    cajeroEmail: ctxCaja.cajeroEmail,
                     fecha: Date.now()
                 });
 
@@ -8366,6 +8431,10 @@
                         cuenta: cuentaDest,
                         montoUsd: pg.montoUsd,
                         descripcion: `Venta${esMixto ? ' (Mixto)' : ''} (${descItems})${pg.comprobante ? ' • Ref: ' + pg.comprobante : ''}`,
+                        turnoId: ctxCaja.turnoId,
+                        cajaNombre: ctxCaja.cajaNombre,
+                        cajeroUid: ctxCaja.cajeroUid,
+                        cajeroEmail: ctxCaja.cajeroEmail,
                         fecha: Date.now()
                     });
                     if (pg.metodo === 'tarjeta') {
@@ -8386,6 +8455,10 @@
                     gananciaUsd: gananciaOperacionUsd,
                     metodoPago: esMixto ? 'mixto' : (pagosNetos[0] ? pagosNetos[0].metodo : metodo),
                     comprobante: esMixto ? pagosNetos.map(p => p.comprobante).filter(Boolean).join(', ') : comprobante,
+                    turnoId: ctxCaja.turnoId,
+                    cajaNombre: ctxCaja.cajaNombre,
+                    cajeroUid: ctxCaja.cajeroUid,
+                    cajeroEmail: ctxCaja.cajeroEmail,
                     fecha: Date.now()
                 });
             }
@@ -8987,6 +9060,10 @@
                 const rolNorm = m.role === 'encargado' ? 'empleado' : (m.role || 'empleado');
                 const esSocio = rolNorm === 'socio';
                 const perms = m.permisos || obtenerPermisosPorDefectoRol(rolNorm);
+                const cajaAsig = (m.cajaAsignada || '').trim();
+                const badgeCaja = cajaAsig
+                    ? `<span class="inline-block bg-indigo-100 text-indigo-900 px-1.5 py-0.5 rounded font-black text-[10px]">🖥️ ${escaparHtmlSeguro(cajaAsig)}</span>`
+                    : `<span class="inline-block bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold text-[10px]">Sin caja asignada</span>`;
                 const resumenPerms = esSocio
                     ? 'Acceso total (excepto eliminar datos del negocio)'
                     : [
@@ -8994,19 +9071,23 @@
                         perms.inventario ? 'Inventario' : 'Sin inv.',
                         perms.ventas ? 'Ventas' : 'Sin ventas',
                         perms.caja ? 'Caja' : 'Sin caja',
-                        perms.abrirCerrar ? 'Abrir/Cerrar' : 'Sin abrir/cerrar'
-                    ].join(' • ');
+                        perms.asignarCajas ? 'Supervisor Cajas' : null
+                    ].filter(Boolean).join(' • ');
+                const esDuenoOSocioActual = deviceSession.role === 'dueno' || deviceSession.role === 'socio';
 
                 return `
                     <div class="bg-slate-50 p-3 rounded-xl border ${esSocio ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'} flex items-center justify-between gap-2 text-xs">
-                        <div class="min-w-0">
-                            <p class="font-extrabold text-slate-800 truncate">${m.email || m.label || m.deviceId}</p>
-                            <p class="text-[10px] ${esSocio ? 'text-emerald-800' : 'text-blue-800'} font-bold">${esSocio ? '🤝 Rol: SOCIO' : '👷 Rol: EMPLEADO'}</p>
+                        <div class="min-w-0 space-y-0.5">
+                            <p class="font-extrabold text-slate-800 truncate">${escaparHtmlSeguro(m.email || m.label || m.deviceId)}</p>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[10px] ${esSocio ? 'text-emerald-800' : 'text-blue-800'} font-bold">${esSocio ? '🤝 Rol: SOCIO' : '👷 Rol: EMPLEADO'}</span>
+                                ${esSocio ? '' : badgeCaja}
+                            </div>
                             <p class="text-[10px] ${esSocio ? 'text-emerald-700 font-semibold' : 'text-slate-500'} truncate">${resumenPerms}</p>
                         </div>
                         <div class="flex gap-1 shrink-0">
-                            ${esSocio ? '' : `<button type="button" onclick="abrirModalPermisosMiembro(${idx})" class="bg-blue-100 text-blue-900 px-2.5 py-1 rounded-lg text-[10px] font-bold">🎛️ Permisos</button>`}
-                            <button type="button" onclick="desvincularDispositivo(${idx})" class="bg-red-100 text-red-700 px-2.5 py-1 rounded-lg text-[10px] font-bold">Quitar</button>
+                            ${esSocio ? '' : `<button type="button" onclick="abrirModalPermisosMiembro(${idx})" class="bg-blue-100 text-blue-900 px-2.5 py-1 rounded-lg text-[10px] font-bold">${esDuenoOSocioActual ? '🎛️ Permisos / Caja' : '🖥️ Asignar Caja'}</button>`}
+                            ${esDuenoOSocioActual ? `<button type="button" onclick="desvincularDispositivo(${idx})" class="bg-red-100 text-red-700 px-2.5 py-1 rounded-lg text-[10px] font-bold">Quitar</button>` : ''}
                         </div>
                     </div>
                 `;
@@ -9015,7 +9096,10 @@
 
         function abrirModalPermisosMiembro(idx) {
             const st = obtenerTiendaActiva();
-            if (!st || (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio')) return;
+            if (!st) return;
+            const permsActual = obtenerPermisosEfectivosUsuario(st);
+            const esDuenoOSocio = deviceSession.role === 'dueno' || deviceSession.role === 'socio';
+            if (!esDuenoOSocio && !permsActual.asignarCajas) return;
             const miembro = (st.equipo || [])[idx];
             if (!miembro) return;
 
@@ -9027,6 +9111,10 @@
 
             document.getElementById('perm-miembro-index').value = idx;
             document.getElementById('perm-miembro-subtitulo').innerText = `${miembro.email || miembro.deviceId} • Rol: ${rolNorm.toUpperCase()}`;
+            ['pmi-inicio', 'pmi-ver-dinero', 'pmi-inventario', 'pmi-ventas', 'pmi-caja', 'pmi-sync', 'pmi-pdf', 'pmi-abrir-cerrar', 'pmi-suscripcion', 'pmi-asignar-cajas'].forEach(idChk => {
+                const elChk = document.getElementById(idChk);
+                if (elChk) elChk.disabled = !esDuenoOSocio;
+            });
             document.getElementById('pmi-inicio').checked = Boolean(perms.inicio);
             document.getElementById('pmi-ver-dinero').checked = Boolean(perms.verDinero);
             document.getElementById('pmi-inventario').checked = Boolean(perms.inventario);
@@ -9036,6 +9124,12 @@
             document.getElementById('pmi-pdf').checked = Boolean(perms.pdf);
             document.getElementById('pmi-abrir-cerrar').checked = Boolean(perms.abrirCerrar);
             document.getElementById('pmi-suscripcion').checked = Boolean(perms.suscripcion);
+            const inpAsig = document.getElementById('pmi-caja-asignada');
+            if (inpAsig) inpAsig.value = miembro.cajaAsignada || '';
+            const chkAsig = document.getElementById('pmi-asignar-cajas');
+            if (chkAsig) chkAsig.checked = Boolean(perms.asignarCajas);
+            const wrapAsig = document.getElementById('pmi-asignar-cajas-wrap');
+            if (wrapAsig) wrapAsig.classList.toggle('hidden', !esDuenoOSocio);
             document.getElementById('modal-permisos-miembro').classList.remove('hidden');
         }
 
@@ -9045,26 +9139,36 @@
 
         function guardarPermisosMiembroIndividual() {
             const st = obtenerTiendaActiva();
-            if (!st || (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio')) return;
+            if (!st) return;
+            const permsActual = obtenerPermisosEfectivosUsuario(st);
+            const esDuenoOSocio = deviceSession.role === 'dueno' || deviceSession.role === 'socio';
+            if (!esDuenoOSocio && !permsActual.asignarCajas) return;
             const idx = parseInt(document.getElementById('perm-miembro-index').value, 10);
             const miembro = (st.equipo || [])[idx];
             if (!miembro) return;
 
-            miembro.permisos = {
-                inicio: document.getElementById('pmi-inicio').checked,
-                verDinero: document.getElementById('pmi-ver-dinero').checked,
-                inventario: document.getElementById('pmi-inventario').checked,
-                ventas: document.getElementById('pmi-ventas').checked,
-                caja: document.getElementById('pmi-caja').checked,
-                sync: document.getElementById('pmi-sync').checked,
-                pdf: document.getElementById('pmi-pdf').checked,
-                abrirCerrar: document.getElementById('pmi-abrir-cerrar').checked,
-                suscripcion: document.getElementById('pmi-suscripcion').checked
-            };
+            if (esDuenoOSocio) {
+                miembro.permisos = {
+                    inicio: document.getElementById('pmi-inicio').checked,
+                    verDinero: document.getElementById('pmi-ver-dinero').checked,
+                    inventario: document.getElementById('pmi-inventario').checked,
+                    ventas: document.getElementById('pmi-ventas').checked,
+                    caja: document.getElementById('pmi-caja').checked,
+                    sync: document.getElementById('pmi-sync').checked,
+                    pdf: document.getElementById('pmi-pdf').checked,
+                    abrirCerrar: document.getElementById('pmi-abrir-cerrar').checked,
+                    suscripcion: document.getElementById('pmi-suscripcion').checked,
+                    asignarCajas: Boolean(document.getElementById('pmi-asignar-cajas') && document.getElementById('pmi-asignar-cajas').checked)
+                };
+            }
+            const inpAsig = document.getElementById('pmi-caja-asignada');
+            if (inpAsig) {
+                miembro.cajaAsignada = inpAsig.value.trim();
+            }
 
             cerrarModalPermisosMiembro();
             guardarTodo({ syncCloud: true, syncUser: false });
-            mostrarAviso('Permisos individuales actualizados para este miembro.', 'Permisos Guardados');
+            mostrarAviso('Permisos y caja asignada actualizados correctamente.', 'Equipo Actualizado');
         }
 
         function desvincularDispositivo(idx) {
@@ -10469,64 +10573,202 @@
             if (comBox) comBox.classList.toggle('hidden', !(esSalida && cuenta === 'banco'));
         }
 
+        function normalizarTurnosActivos(st) {
+            if (!st) return [];
+            if (!Array.isArray(st.turnosActivos)) st.turnosActivos = [];
+            if (st.turnoActivo && !st.turnosActivos.some(t => t.id === st.turnoActivo.id)) {
+                st.turnosActivos.push(st.turnoActivo);
+            }
+            return st.turnosActivos;
+        }
+
+        function obtenerMiembroActualEquipo(st) {
+            if (!st || !Array.isArray(st.equipo)) return null;
+            const uidActual = (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || (currentUser && currentUser.uid) || '';
+            const emailActual = ((currentUser && currentUser.email) || '').toLowerCase();
+            return st.equipo.find(m =>
+                (uidActual && m.uid === uidActual) ||
+                (emailActual && (m.email || '').toLowerCase() === emailActual)
+            ) || null;
+        }
+
+        function obtenerCajaAsignadaUsuario(st) {
+            const m = obtenerMiembroActualEquipo(st);
+            return (m && m.cajaAsignada ? m.cajaAsignada.trim() : '');
+        }
+
+        function obtenerTurnoActivoUsuario(st) {
+            const activos = normalizarTurnosActivos(st);
+            const uidActual = (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || (currentUser && currentUser.uid) || '';
+            const emailActual = ((currentUser && currentUser.email) || '').toLowerCase();
+            return activos.find(t =>
+                (uidActual && t.cajeroUid === uidActual) ||
+                (emailActual && (t.cajero || '').toLowerCase() === emailActual)
+            ) || null;
+        }
+
+        function obtenerContextoCajaActual(st) {
+            const turno = obtenerTurnoActivoUsuario(st);
+            const uidActual = (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || (currentUser && currentUser.uid) || '';
+            const emailActual = (currentUser && currentUser.email) || 'Usuario';
+            return {
+                turnoId: turno ? turno.id : '',
+                cajaNombre: turno ? turno.caja : (obtenerCajaAsignadaUsuario(st) || ''),
+                cajeroUid: uidActual,
+                cajeroEmail: emailActual
+            };
+        }
+
+        function calcularResumenTurnoEnVivo(st, turno) {
+            const tasa = obtenerTasaActual(st);
+            let movLocal = 0, movUsd = 0, movBanco = 0;
+            (st.finanzas || []).filter(f => {
+                if (f.turnoId) return f.turnoId === turno.id;
+                return (f.fecha || 0) >= turno.abiertoEn && (!f.cajaNombre || f.cajaNombre.toLowerCase() === (turno.caja || '').toLowerCase());
+            }).forEach(f => {
+                const sign = (f.tipo === 'ingreso' || f.tipo === 'venta' || f.tipo === 'abono_fiado') ? 1 : -1;
+                const montoU = parseFloat(f.montoUsd) || 0;
+                if (f.cuenta === 'efectivo_local') movLocal += sign * (montoU * tasa);
+                if (f.cuenta === 'efectivo_usd') movUsd += sign * montoU;
+                if (f.cuenta === 'banco') movBanco += sign * (montoU * tasa);
+            });
+            const ventasTurno = (st.ventas || []).filter(v => v.turnoId === turno.id);
+            const totalVendidoUsd = ventasTurno.reduce((a, v) => a + (parseFloat(v.totalUsd) || 0), 0);
+            return {
+                movLocal,
+                movUsd,
+                movBanco,
+                esperadoLocal: (parseFloat(turno.baseLocal) || 0) + movLocal,
+                esperadoUsd: (parseFloat(turno.baseUsd) || 0) + movUsd,
+                numVentas: ventasTurno.length,
+                totalVendidoUsd
+            };
+        }
+
+        function guardarConfigExigirCaja() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const role = resolverRolRealEnTienda(st);
+            if (role !== 'dueno' && role !== 'socio') return;
+            const chk = document.getElementById('chk-exigir-caja-vender');
+            st.exigirCajaParaVender = Boolean(chk && chk.checked);
+            guardarTodo({ syncCloud: true, syncUser: false });
+        }
+
         function abrirTurnoCaja() {
             const st = obtenerTiendaActiva();
             if (!st) return;
             if (!tieneAccesoPlan2Plus(st)) return mostrarAvisoPlan2('Control de Turno y Arqueo de Caja');
-            const nombre = (document.getElementById('turno-nombre-caja').value || '').trim() || 'Caja Principal';
+
+            const role = resolverRolRealEnTienda(st);
+            const perms = obtenerPermisosEfectivosUsuario(st);
+            const esSupervisor = role === 'dueno' || role === 'socio' || perms.asignarCajas;
+            const cajaAsignada = obtenerCajaAsignadaUsuario(st);
+
+            let nombre = (document.getElementById('turno-nombre-caja').value || '').trim();
+            if (role === 'empleado' && !perms.asignarCajas) {
+                if (!cajaAsignada) {
+                    return mostrarAviso('Aún no tienes una caja asignada. Pídele al dueño o encargado que te asigne tu número de caja en Ajustes → Equipo.', 'Sin Caja Asignada');
+                }
+                nombre = cajaAsignada;
+            } else {
+                nombre = nombre || cajaAsignada || 'Caja Principal';
+            }
+
+            const activos = normalizarTurnosActivos(st);
+            const uidActual = (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || (currentUser && currentUser.uid) || '';
+            const emailActual = (currentUser && currentUser.email) || 'Usuario';
+
+            // Bloqueo si el usuario ya tiene un turno abierto
+            const yaTengoTurno = obtenerTurnoActivoUsuario(st);
+            if (yaTengoTurno) {
+                return mostrarAviso(`Ya tienes un turno abierto en "${yaTengoTurno.caja}". Ciérralo antes de abrir otro.`, 'Turno Activo');
+            }
+
+            // Regla anti-fraude: si otra persona tiene esa misma caja abierta, debe esperar a que cierre
+            const ocupada = activos.find(t => (t.caja || '').trim().toLowerCase() === nombre.toLowerCase());
+            if (ocupada) {
+                return mostrarAviso(`La "${ocupada.caja}" está abierta actualmente por ${ocupada.cajero}. Debes esperar a que cierre su turno para poder abrirla e iniciar un nuevo registro desde cero.`, 'Caja Ocupada');
+            }
+
             const baseLocal = parseFloat(document.getElementById('turno-base-local').value) || 0;
             const baseUsd = parseFloat(document.getElementById('turno-base-usd').value) || 0;
-            st.turnoActivo = {
-                id: 'TURNO-' + Date.now(),
+            const nuevoTurno = {
+                id: 'TURNO-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 caja: nombre,
-                cajero: (currentUser && currentUser.email) || 'Usuario',
+                cajeroUid: uidActual,
+                cajero: emailActual,
                 abiertoEn: Date.now(),
                 baseLocal,
                 baseUsd
             };
+            activos.push(nuevoTurno);
+            st.turnoActivo = nuevoTurno;
             guardarTodo({ syncCloud: true, syncUser: false });
-            mostrarAviso(`Turno abierto en "${nombre}".`, 'Caja Abierta');
+            mostrarAviso(`Turno abierto en "${nombre}". Todo lo que vendas quedará registrado a tu nombre en esta caja.`, 'Caja Abierta');
         }
 
-        function cerrarTurnoCaja() {
+        function cerrarTurnoCaja(turnoIdParam) {
             const st = obtenerTiendaActiva();
-            if (!st || !st.turnoActivo) return;
-            const turno = st.turnoActivo;
-            const contadoLocal = parseFloat(document.getElementById('turno-conteo-local').value) || 0;
-            const contadoUsd = parseFloat(document.getElementById('turno-conteo-usd').value) || 0;
-            const tasa = obtenerTasaActual(st);
+            if (!st) return;
+            const activos = normalizarTurnosActivos(st);
+            const role = resolverRolRealEnTienda(st);
+            const perms = obtenerPermisosEfectivosUsuario(st);
+            const esSupervisor = role === 'dueno' || role === 'socio' || perms.asignarCajas;
 
-            let movLocal = 0, movUsd = 0;
-            (st.finanzas || []).filter(f => (f.fecha || 0) >= turno.abiertoEn).forEach(f => {
-                const sign = (f.tipo === 'ingreso' || f.tipo === 'venta' || f.tipo === 'abono_fiado') ? 1 : -1;
-                if (f.cuenta === 'efectivo_local') movLocal += sign * ((parseFloat(f.montoUsd) || 0) * tasa);
-                if (f.cuenta === 'efectivo_usd') movUsd += sign * (parseFloat(f.montoUsd) || 0);
-            });
+            const turno = turnoIdParam
+                ? activos.find(t => t.id === turnoIdParam)
+                : (obtenerTurnoActivoUsuario(st) || (esSupervisor ? activos[0] : null));
+            if (!turno) return;
 
-            const esperadoLocal = turno.baseLocal + movLocal;
-            const esperadoUsd = turno.baseUsd + movUsd;
-            const difLocal = contadoLocal - esperadoLocal;
-            const difUsd = contadoUsd - esperadoUsd;
+            const esMio = (turno.cajero || '').toLowerCase() === ((currentUser && currentUser.email) || '').toLowerCase() ||
+                (turno.cajeroUid && currentUser && turno.cajeroUid === currentUser.uid);
+            if (!esMio && !esSupervisor) {
+                return mostrarAviso('Solo el cajero dueño del turno o un supervisor autorizado puede cerrar esta caja.', 'Acceso Restringido');
+            }
+
+            let contadoLocal = 0;
+            let contadoUsd = 0;
+            if (turnoIdParam && !esMio) {
+                const resLive = calcularResumenTurnoEnVivo(st, turno);
+                contadoLocal = resLive.esperadoLocal;
+                contadoUsd = resLive.esperadoUsd;
+            } else {
+                contadoLocal = parseFloat(document.getElementById('turno-conteo-local').value) || 0;
+                contadoUsd = parseFloat(document.getElementById('turno-conteo-usd').value) || 0;
+            }
+
+            const res = calcularResumenTurnoEnVivo(st, turno);
+            const difLocal = contadoLocal - res.esperadoLocal;
+            const difUsd = contadoUsd - res.esperadoUsd;
 
             if (!st.turnosCaja) st.turnosCaja = [];
             st.turnosCaja.unshift({
                 ...turno,
                 cerradoEn: Date.now(),
-                esperadoLocal,
-                esperadoUsd,
+                cerradoPor: (currentUser && currentUser.email) || 'Usuario',
+                esperadoLocal: res.esperadoLocal,
+                esperadoUsd: res.esperadoUsd,
+                registradoBanco: res.movBanco,
+                numVentas: res.numVentas,
+                totalVendidoUsd: res.totalVendidoUsd,
                 contadoLocal,
                 contadoUsd,
                 difLocal,
                 difUsd
             });
-            st.turnoActivo = null;
-            document.getElementById('turno-conteo-local').value = '';
-            document.getElementById('turno-conteo-usd').value = '';
+
+            st.turnosActivos = activos.filter(t => t.id !== turno.id);
+            st.turnoActivo = st.turnosActivos[0] || null;
+            if (document.getElementById('turno-conteo-local')) document.getElementById('turno-conteo-local').value = '';
+            if (document.getElementById('turno-conteo-usd')) document.getElementById('turno-conteo-usd').value = '';
             guardarTodo({ syncCloud: true, syncUser: false });
             mostrarAviso(
-                `Turno cerrado en ${turno.caja}.
-Esperado: Bs. ${esperadoLocal.toFixed(2)} / $${esperadoUsd.toFixed(2)}
+                `Turno cerrado en ${turno.caja} (${turno.cajero}).
+Ventas: ${res.numVentas} ($${res.totalVendidoUsd.toFixed(2)})
+Esperado: Bs. ${res.esperadoLocal.toFixed(2)} / $${res.esperadoUsd.toFixed(2)}
 Contado: Bs. ${contadoLocal.toFixed(2)} / $${contadoUsd.toFixed(2)}
+Banco/Pago Móvil: Bs. ${res.movBanco.toFixed(2)}
 Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 'Arqueo de Caja Guardado'
             );
@@ -10538,7 +10780,10 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
             const abrirBox = document.getElementById('turno-abrir-box');
             const actBox = document.getElementById('turno-activo-box');
             const info = document.getElementById('turno-activo-info');
+            const asigInfo = document.getElementById('turno-asignacion-info');
+            const supPanel = document.getElementById('caja-supervisor-panel');
             if (!st) return;
+
             const card = document.getElementById('caja-turno-card');
             let lockEl = document.getElementById('caja-turno-lock-plan2');
             if (!tieneAccesoPlan2Plus(st)) {
@@ -10548,6 +10793,8 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 }
                 if (abrirBox) abrirBox.classList.add('hidden');
                 if (actBox) actBox.classList.add('hidden');
+                if (asigInfo) asigInfo.classList.add('hidden');
+                if (supPanel) supPanel.classList.add('hidden');
                 if (card && !lockEl) {
                     lockEl = document.createElement('div');
                     lockEl.id = 'caja-turno-lock-plan2';
@@ -10562,21 +10809,122 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 return;
             }
             if (lockEl) lockEl.classList.add('hidden');
-            if (!st || !badge || !abrirBox || !actBox) return;
+            if (!badge || !abrirBox || !actBox) return;
 
-            if (st.turnoActivo) {
+            const activos = normalizarTurnosActivos(st);
+            const role = resolverRolRealEnTienda(st);
+            const perms = obtenerPermisosEfectivosUsuario(st);
+            const esSupervisor = role === 'dueno' || role === 'socio' || perms.asignarCajas;
+            const cajaAsignada = obtenerCajaAsignadaUsuario(st);
+            const miTurno = obtenerTurnoActivoUsuario(st);
+            const inpNombreCaja = document.getElementById('turno-nombre-caja');
+            const btnAbrirTurno = document.getElementById('btn-abrir-turno-caja');
+
+            if (asigInfo) {
+                if (role === 'empleado' && !perms.asignarCajas) {
+                    asigInfo.classList.remove('hidden');
+                    asigInfo.innerHTML = cajaAsignada
+                        ? `🔒 Caja asignada para tu usuario: <b>${escaparHtmlSeguro(cajaAsignada)}</b> (no modificable)`
+                        : `⚠️ <b>Sin caja asignada:</b> Pídele al dueño o encargado que te asigne un número de caja en Ajustes → Equipo.`;
+                } else {
+                    asigInfo.classList.add('hidden');
+                }
+            }
+
+            if (inpNombreCaja) {
+                if (role === 'empleado' && !perms.asignarCajas) {
+                    inpNombreCaja.value = cajaAsignada || '';
+                    inpNombreCaja.readOnly = true;
+                    inpNombreCaja.classList.add('bg-slate-100', 'cursor-not-allowed');
+                } else {
+                    inpNombreCaja.readOnly = false;
+                    inpNombreCaja.classList.remove('bg-slate-100', 'cursor-not-allowed');
+                }
+            }
+            if (btnAbrirTurno) {
+                btnAbrirTurno.disabled = (role === 'empleado' && !perms.asignarCajas && !cajaAsignada);
+                btnAbrirTurno.classList.toggle('opacity-50', btnAbrirTurno.disabled);
+            }
+
+            if (miTurno) {
+                const live = calcularResumenTurnoEnVivo(st, miTurno);
                 badge.innerText = 'TURNO ABIERTO';
                 badge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
                 abrirBox.classList.add('hidden');
                 actBox.classList.remove('hidden');
                 if (info) {
-                    info.innerText = `🏪 ${st.turnoActivo.caja} • Cajero: ${st.turnoActivo.cajero} • Apertura: ${new Date(st.turnoActivo.abiertoEn).toLocaleTimeString()} • Base: Bs. ${Number(st.turnoActivo.baseLocal || 0).toFixed(2)} / $${Number(st.turnoActivo.baseUsd || 0).toFixed(2)}`;
+                    info.innerHTML = `🏪 <b>${escaparHtmlSeguro(miTurno.caja)}</b> • Cajero: ${escaparHtmlSeguro(miTurno.cajero)}<br>Apertura: ${new Date(miTurno.abiertoEn).toLocaleTimeString()} • Ventas: <b>${live.numVentas}</b> ($${live.totalVendidoUsd.toFixed(2)})<br>Esperado en caja: <b>Bs. ${live.esperadoLocal.toFixed(2)}</b> / <b>$${live.esperadoUsd.toFixed(2)}</b> • Banco: <b>Bs. ${live.movBanco.toFixed(2)}</b>`;
                 }
             } else {
-                badge.innerText = 'SIN TURNO';
+                badge.innerText = activos.length > 0 ? `${activos.length} ABIERTA(S)` : 'SIN TURNO';
                 badge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
                 abrirBox.classList.remove('hidden');
                 actBox.classList.add('hidden');
+            }
+
+            // Panel Supervisor (Dueño o Encargado autorizado)
+            if (supPanel) {
+                supPanel.classList.toggle('hidden', !esSupervisor);
+                if (esSupervisor) {
+                    const countBadge = document.getElementById('badge-cajas-abiertas-count');
+                    if (countBadge) countBadge.innerText = `${activos.length} activa(s)`;
+                    const listaAbiertas = document.getElementById('lista-cajas-abiertas-supervisor');
+                    if (listaAbiertas) {
+                        if (activos.length === 0) {
+                            listaAbiertas.innerHTML = `<p class="text-[11px] text-slate-400">No hay cajas abiertas en este momento.</p>`;
+                        } else {
+                            listaAbiertas.innerHTML = activos.map(t => {
+                                const live = calcularResumenTurnoEnVivo(st, t);
+                                return `
+                                    <div class="bg-emerald-50/70 border border-emerald-200 p-2.5 rounded-xl text-[11px] flex items-center justify-between gap-2">
+                                        <div class="min-w-0 space-y-0.5">
+                                            <p class="font-black text-emerald-950 truncate">🖥️ ${escaparHtmlSeguro(t.caja)} — ${escaparHtmlSeguro(t.cajero)}</p>
+                                            <p class="text-slate-700">Ventas: <b>${live.numVentas}</b> ($${live.totalVendidoUsd.toFixed(2)}) • Local: <b>Bs. ${live.esperadoLocal.toFixed(2)}</b> • USD: <b>$${live.esperadoUsd.toFixed(2)}</b></p>
+                                            <p class="text-blue-800 font-semibold">🏦 Banco / Pago Móvil: Bs. ${live.movBanco.toFixed(2)} • Desde ${new Date(t.abiertoEn).toLocaleTimeString()}</p>
+                                        </div>
+                                        <button type="button" onclick="cerrarTurnoCaja('${t.id}')" class="bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1.5 rounded-lg text-[10px] font-black shrink-0">Cerrar</button>
+                                    </div>
+                                `;
+                            }).join('');
+                        }
+                    }
+
+                    const listaHist = document.getElementById('lista-historial-turnos-caja');
+                    if (listaHist) {
+                        const qHist = (document.getElementById('filtro-historial-turnos')?.value || '').trim().toLowerCase();
+                        const hist = (st.turnosCaja || []).filter(h =>
+                            !qHist ||
+                            (h.caja || '').toLowerCase().includes(qHist) ||
+                            (h.cajero || '').toLowerCase().includes(qHist)
+                        ).slice(0, 30);
+                        if (hist.length === 0) {
+                            listaHist.innerHTML = `<p class="text-[11px] text-slate-400">Aún no hay cierres de caja registrados.</p>`;
+                        } else {
+                            listaHist.innerHTML = hist.map(h => {
+                                const difL = parseFloat(h.difLocal) || 0;
+                                const difU = parseFloat(h.difUsd) || 0;
+                                const cuadrada = Math.abs(difL) < 0.05 && Math.abs(difU) < 0.05;
+                                const badgeDif = cuadrada
+                                    ? `<span class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-black text-[10px]">✅ Cuadrada</span>`
+                                    : (difL < 0 || difU < 0
+                                        ? `<span class="bg-red-100 text-red-800 px-1.5 py-0.5 rounded font-black text-[10px]">⚠️ Faltante</span>`
+                                        : `<span class="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-black text-[10px]">🔵 Sobrante</span>`);
+                                return `
+                                    <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-[11px] space-y-1">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <p class="font-black text-slate-900 truncate">🖥️ ${escaparHtmlSeguro(h.caja || 'Caja')} • ${escaparHtmlSeguro(h.cajero || '')}</p>
+                                            ${badgeDif}
+                                        </div>
+                                        <p class="text-[10px] text-slate-500">${new Date(h.abiertoEn).toLocaleString()} → ${new Date(h.cerradoEn).toLocaleTimeString()}</p>
+                                        <p class="text-slate-700">Ventas: <b>${h.numVentas || 0}</b> ($${Number(h.totalVendidoUsd || 0).toFixed(2)}) • 🏦 Banco: <b>Bs. ${Number(h.registradoBanco || 0).toFixed(2)}</b></p>
+                                        <p class="text-slate-700">Esperado: Bs. ${Number(h.esperadoLocal || 0).toFixed(2)} / $${Number(h.esperadoUsd || 0).toFixed(2)} • Contado: Bs. ${Number(h.contadoLocal || 0).toFixed(2)} / $${Number(h.contadoUsd || 0).toFixed(2)}</p>
+                                        <p class="font-bold ${cuadrada ? 'text-emerald-700' : 'text-red-700'}">Diferencia: Bs. ${difL.toFixed(2)} / $${difU.toFixed(2)}</p>
+                                    </div>
+                                `;
+                            }).join('');
+                        }
+                    }
+                }
             }
         }
 

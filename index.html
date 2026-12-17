@@ -38,33 +38,144 @@
         }
     </style>
     <style id="gp-dark-mode-css">
-        body.gp-dark { background-color: #0f172a !important; color: #f1f5f9 !important; }
-        body.gp-dark .bg-white { background-color: #1e293b !important; color: #f1f5f9 !important; }
+        /* === MODO OSCURO DE ALTO CONTRASTE (LECTURA CLARA) === */
+        body.gp-dark { background-color: #0b1120 !important; color: #f8fafc !important; }
+        body.gp-dark .bg-white { background-color: #1e293b !important; color: #f8fafc !important; }
+        body.gp-dark .bg-white\/90,
+        body.gp-dark .bg-white\/95 { background-color: #1e293b !important; color: #f8fafc !important; }
+
+        /* Fondos neutros */
         body.gp-dark .bg-slate-50,
-        body.gp-dark .bg-slate-100 { background-color: #0f172a !important; color: #e2e8f0 !important; }
+        body.gp-dark .bg-slate-100,
+        body.gp-dark .bg-slate-200 { background-color: #0f172a !important; color: #f1f5f9 !important; }
+
+        /* Fondos tintados claros -> superficies oscuras ricas y legibles */
+        body.gp-dark .bg-blue-50,
+        body.gp-dark .bg-blue-50\/40,
+        body.gp-dark .bg-blue-50\/70,
+        body.gp-dark .bg-blue-50\/80,
+        body.gp-dark .bg-blue-100,
+        body.gp-dark .bg-blue-200 { background-color: #132247 !important; border-color: #3b82f6 !important; color: #dbeafe !important; }
+
+        body.gp-dark .bg-sky-50,
+        body.gp-dark .bg-sky-100 { background-color: #0c2a3f !important; border-color: #0ea5e9 !important; color: #e0f2fe !important; }
+
+        body.gp-dark .bg-indigo-50,
+        body.gp-dark .bg-indigo-50\/70,
+        body.gp-dark .bg-indigo-100 { background-color: #1e1b4b !important; border-color: #6366f1 !important; color: #e0e7ff !important; }
+
+        body.gp-dark .bg-emerald-50,
+        body.gp-dark .bg-emerald-50\/40,
+        body.gp-dark .bg-emerald-50\/70,
+        body.gp-dark .bg-emerald-50\/80,
+        body.gp-dark .bg-emerald-100,
+        body.gp-dark .bg-emerald-200,
+        body.gp-dark .bg-green-50 { background-color: #063024 !important; border-color: #10b981 !important; color: #d1fae5 !important; }
+
+        body.gp-dark .bg-amber-50,
+        body.gp-dark .bg-amber-50\/40,
+        body.gp-dark .bg-amber-50\/70,
+        body.gp-dark .bg-amber-50\/80,
+        body.gp-dark .bg-amber-100,
+        body.gp-dark .bg-amber-100\/80,
+        body.gp-dark .bg-amber-200 { background-color: #2e1905 !important; border-color: #f59e0b !important; color: #fef3c7 !important; }
+
+        body.gp-dark .bg-orange-50,
+        body.gp-dark .bg-orange-100 { background-color: #331606 !important; border-color: #f97316 !important; color: #ffedd5 !important; }
+
+        body.gp-dark .bg-rose-50,
+        body.gp-dark .bg-rose-100,
+        body.gp-dark .bg-red-50,
+        body.gp-dark .bg-red-100 { background-color: #3b0d19 !important; border-color: #f43f5e !important; color: #ffe4e6 !important; }
+
+        /* Bordes visibles y nítidos */
         body.gp-dark .border-slate-100,
         body.gp-dark .border-slate-200,
-        body.gp-dark .border-slate-300 { border-color: #334155 !important; }
+        body.gp-dark .border-slate-300 { border-color: #475569 !important; }
+        body.gp-dark .border-blue-100,
+        body.gp-dark .border-blue-200,
+        body.gp-dark .border-blue-300 { border-color: #3b82f6 !important; }
+        body.gp-dark .border-emerald-100,
+        body.gp-dark .border-emerald-200,
+        body.gp-dark .border-emerald-300,
+        body.gp-dark .border-green-200 { border-color: #10b981 !important; }
+        body.gp-dark .border-amber-100,
+        body.gp-dark .border-amber-200,
+        body.gp-dark .border-amber-300 { border-color: #f59e0b !important; }
+        body.gp-dark .border-indigo-100,
+        body.gp-dark .border-indigo-200 { border-color: #6366f1 !important; }
+        body.gp-dark .border-rose-100,
+        body.gp-dark .border-rose-200,
+        body.gp-dark .border-rose-300,
+        body.gp-dark .border-red-200 { border-color: #f43f5e !important; }
+        body.gp-dark .border-orange-200 { border-color: #f97316 !important; }
+        body.gp-dark .border-sky-200 { border-color: #0ea5e9 !important; }
+
+        /* Textos de alto contraste */
+        body.gp-dark .text-slate-950,
         body.gp-dark .text-slate-900,
         body.gp-dark .text-slate-800,
-        body.gp-dark .text-slate-700 { color: #f1f5f9 !important; }
+        body.gp-dark .text-slate-700 { color: #f8fafc !important; }
         body.gp-dark .text-slate-600,
-        body.gp-dark .text-slate-500 { color: #94a3b8 !important; }
+        body.gp-dark .text-slate-500,
+        body.gp-dark .text-slate-400 { color: #cbd5e1 !important; }
+
+        body.gp-dark .text-blue-950,
+        body.gp-dark .text-blue-900,
+        body.gp-dark .text-blue-800,
+        body.gp-dark .text-blue-700 { color: #bfdbfe !important; }
+
+        body.gp-dark .text-sky-900,
+        body.gp-dark .text-sky-800,
+        body.gp-dark .text-sky-700 { color: #bae6fd !important; }
+
+        body.gp-dark .text-indigo-950,
+        body.gp-dark .text-indigo-900,
+        body.gp-dark .text-indigo-800,
+        body.gp-dark .text-indigo-700 { color: #c7d2fe !important; }
+
+        body.gp-dark .text-emerald-950,
+        body.gp-dark .text-emerald-900,
+        body.gp-dark .text-emerald-800,
+        body.gp-dark .text-emerald-700,
+        body.gp-dark .text-green-800,
+        body.gp-dark .text-green-700 { color: #a7f3d0 !important; }
+
+        body.gp-dark .text-amber-950,
+        body.gp-dark .text-amber-900,
+        body.gp-dark .text-amber-800,
+        body.gp-dark .text-amber-700 { color: #fde68a !important; }
+
+        body.gp-dark .text-orange-900,
+        body.gp-dark .text-orange-800,
+        body.gp-dark .text-orange-700 { color: #fed7aa !important; }
+
+        body.gp-dark .text-rose-950,
+        body.gp-dark .text-rose-900,
+        body.gp-dark .text-rose-800,
+        body.gp-dark .text-rose-700,
+        body.gp-dark .text-red-900,
+        body.gp-dark .text-red-800,
+        body.gp-dark .text-red-700,
+        body.gp-dark .text-red-600 { color: #fecdd3 !important; }
+
+        /* Inputs, selects, textareas y placeholders */
         body.gp-dark input,
         body.gp-dark select,
-        body.gp-dark textarea { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
+        body.gp-dark textarea { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }
+        body.gp-dark input::placeholder,
+        body.gp-dark textarea::placeholder { color: #94a3b8 !important; opacity: 1 !important; }
+        body.gp-dark input:focus,
+        body.gp-dark select:focus,
+        body.gp-dark textarea:focus { border-color: #60a5fa !important; outline: none !important; }
+
+        /* Barra inferior móvil y menú lateral */
+        body.gp-dark #mobile-bottom-nav,
         body.gp-dark #bottom-nav,
-        body.gp-dark #side-drawer { background-color: #1e293b !important; border-color: #334155 !important; }
-        body.gp-dark .bg-blue-50,
-        body.gp-dark .bg-blue-50\/70 { background-color: #172554 !important; border-color: #1e40af !important; }
-        body.gp-dark .text-blue-950,
-        body.gp-dark .text-blue-900 { color: #bfdbfe !important; }
-        body.gp-dark .bg-amber-50,
-        body.gp-dark .bg-amber-50\/80 { background-color: #451a03 !important; border-color: #92400e !important; }
-        body.gp-dark .text-amber-950,
-        body.gp-dark .text-amber-900 { color: #fde68a !important; }
-        body.gp-dark .bg-emerald-50\/70 { background-color: #064e3b !important; border-color: #065f46 !important; }
-        body.gp-dark .text-emerald-950 { color: #a7f3d0 !important; }
+        body.gp-dark #side-drawer { background-color: #0f172a !important; border-color: #475569 !important; color: #f8fafc !important; }
+        body.gp-dark #mobile-bottom-nav button { color: #e2e8f0 !important; }
+        body.gp-dark #mobile-bottom-nav button.text-blue-900,
+        body.gp-dark #mobile-bottom-nav button.font-extrabold { color: #93c5fd !important; }
     </style>
 
     <style id="gp-easy-mode-css">
@@ -2802,6 +2913,7 @@
         }
 
         const lastCatalogSyncedSig = {};
+        const lastCatalogImgSig = {};
 
         window.subirLogoCatalogoNube = async function(storeId, dataUrl) {
             if (!navigator.onLine || !storeId || !dataUrl || !String(dataUrl).startsWith('data:image/')) {
@@ -2820,9 +2932,43 @@
         window.sincronizarCatalogoPublicoNube = async function(storeObj, forceSync = false) {
             if (!navigator.onLine || !storeObj || !storeObj.storeId) return false;
             const cfg = storeObj.catalogoConfig || {};
-            const productosPublicos = (Array.isArray(storeObj.inventario) ? storeObj.inventario : [])
-                .filter(p => p && p.mostrarEnCatalogo === true)
-                .map(p => ({
+            const itemsMostrar = (Array.isArray(storeObj.inventario) ? storeObj.inventario : [])
+                .filter(p => p && p.mostrarEnCatalogo === true);
+            const productosPublicos = [];
+
+            for (let i = 0; i < itemsMostrar.length; i++) {
+                const p = itemsMostrar[i];
+                let pubImgUrl = (p.imagenUrl && /^https?:\/\//i.test(p.imagenUrl)) ? p.imagenUrl : '';
+                let pubImgDocId = '';
+
+                if (!pubImgUrl) {
+                    let imgData = (p.imagen && String(p.imagen).startsWith('data:image/')) ? p.imagen : '';
+                    if (!imgData && (p.imagenDocId || p.imagenStorage === 'firestore_sub' || p.id)) {
+                        try {
+                            imgData = await window.cargarImagenProductoSubNube(storeObj.storeId, p.imagenDocId || p.id);
+                        } catch (_) {}
+                    }
+                    if (imgData && String(imgData).startsWith('data:image/')) {
+                        const imgCacheKey = `${storeObj.storeId}_${p.id}`;
+                        const imgSig = calcSimpleSig({ id: p.id, len: imgData.length, h: imgData.slice(-40) });
+                        if (forceSync || lastCatalogImgSig[imgCacheKey] !== imgSig) {
+                            try {
+                                await setDoc(doc(db, "public_catalogs", storeObj.storeId, "product_images", p.id), {
+                                    imagen: imgData,
+                                    updatedAt: serverTimestamp()
+                                }, { merge: true });
+                                lastCatalogImgSig[imgCacheKey] = imgSig;
+                                pubImgDocId = p.id;
+                            } catch (e) {
+                                console.warn('No se pudo publicar foto del producto en catálogo:', p.id, e);
+                            }
+                        } else {
+                            pubImgDocId = p.id;
+                        }
+                    }
+                }
+
+                productosPublicos.push({
                     id: p.id,
                     nombre: p.nombre || '',
                     categoria: p.categoria || '',
@@ -2831,8 +2977,10 @@
                     precioMayorUsd: parseFloat(p.precioMayorUsd) || 0,
                     minimoMayor: parseInt(p.minimoMayor || 0, 10) || 0,
                     stock: Math.max(0, Math.round((parseFloat(p.stock) || 0) * 1000) / 1000),
-                    imagenUrl: p.imagenUrl || (p.imagen && String(p.imagen).startsWith('data:image/') ? p.imagen : '')
-                }));
+                    imagenUrl: pubImgUrl,
+                    imagenPublicDocId: pubImgDocId
+                });
+            }
 
             const payload = {
                 storeId: storeObj.storeId,

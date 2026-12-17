@@ -14,21 +14,41 @@
         body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        body.gp-dark { background-color: #0f172a !important; color: #f1f5f9 !important; }
-        body.gp-dark .bg-white { background-color: #1e293b !important; color: #f1f5f9 !important; }
+        body.gp-dark { background-color: #0b1120 !important; color: #f8fafc !important; }
+        body.gp-dark .bg-white,
+        body.gp-dark .bg-white\/90 { background-color: #1e293b !important; color: #f8fafc !important; }
         body.gp-dark .bg-slate-50,
-        body.gp-dark .bg-slate-100 { background-color: #0f172a !important; color: #e2e8f0 !important; }
+        body.gp-dark .bg-slate-100,
+        body.gp-dark .bg-slate-200 { background-color: #0f172a !important; color: #f1f5f9 !important; }
+        body.gp-dark .bg-blue-50 { background-color: #132247 !important; border-color: #3b82f6 !important; color: #dbeafe !important; }
+        body.gp-dark .bg-emerald-50 { background-color: #063024 !important; border-color: #10b981 !important; color: #d1fae5 !important; }
+        body.gp-dark .bg-indigo-50 { background-color: #1e1b4b !important; border-color: #6366f1 !important; color: #e0e7ff !important; }
+        body.gp-dark .bg-rose-50 { background-color: #3b0d19 !important; border-color: #f43f5e !important; color: #ffe4e6 !important; }
+        body.gp-dark .bg-amber-50 { background-color: #2e1905 !important; border-color: #f59e0b !important; color: #fef3c7 !important; }
         body.gp-dark .border-slate-100,
         body.gp-dark .border-slate-200,
-        body.gp-dark .border-slate-300 { border-color: #334155 !important; }
+        body.gp-dark .border-slate-300 { border-color: #475569 !important; }
+        body.gp-dark .border-emerald-300,
+        body.gp-dark .border-emerald-200 { border-color: #10b981 !important; }
+        body.gp-dark .border-rose-200 { border-color: #f43f5e !important; }
         body.gp-dark .text-slate-900,
         body.gp-dark .text-slate-800,
-        body.gp-dark .text-slate-700 { color: #f1f5f9 !important; }
+        body.gp-dark .text-slate-700 { color: #f8fafc !important; }
         body.gp-dark .text-slate-600,
-        body.gp-dark .text-slate-500 { color: #94a3b8 !important; }
+        body.gp-dark .text-slate-500,
+        body.gp-dark .text-slate-400 { color: #cbd5e1 !important; }
+        body.gp-dark .text-blue-900,
+        body.gp-dark .text-blue-700 { color: #bfdbfe !important; }
+        body.gp-dark .text-emerald-950,
+        body.gp-dark .text-emerald-800,
+        body.gp-dark .text-emerald-700 { color: #a7f3d0 !important; }
+        body.gp-dark .text-indigo-800 { color: #c7d2fe !important; }
+        body.gp-dark .text-rose-600 { color: #fecdd3 !important; }
         body.gp-dark input,
         body.gp-dark select,
-        body.gp-dark textarea { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
+        body.gp-dark textarea { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }
+        body.gp-dark input::placeholder,
+        body.gp-dark textarea::placeholder { color: #94a3b8 !important; opacity: 1 !important; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -672,6 +692,10 @@
                 const pair = getPricePair(p.precioVentaUsd);
                 const imgSrc = p.imagenUrl || '';
                 const hasImg = imgSrc && (/^https?:\/\//i.test(imgSrc) || imgSrc.startsWith('data:image/'));
+                const pubDocId = (!hasImg && p.imagenPublicDocId) ? p.imagenPublicDocId : '';
+                const cachedPubImg = pubDocId ? getCachedPublicImg(pubDocId) : '';
+                const effectiveImgSrc = hasImg ? imgSrc : cachedPubImg;
+                const hasAnyImg = Boolean(effectiveImgSrc);
                 const inCart = cart.find(i => i.id === p.id);
                 const mayorBadge = (p.precioMayorUsd && p.precioMayorUsd > 0 && p.minimoMayor > 0)
                     ? `<span class="inline-block text-[10px] font-bold bg-indigo-50 text-indigo-800 px-1.5 py-0.5 rounded">${esc(t('wholesale_lbl'))} ≥${p.minimoMayor}: ${esc(getPricePair(p.precioMayorUsd).primary)}</span>`
@@ -691,10 +715,13 @@
                     <article class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col justify-between">
                         <div>
                             <div class="relative aspect-square bg-slate-100 overflow-hidden flex items-center justify-center">
-                                ${hasImg
-                                    ? `<img src="${esc(imgSrc)}" alt="${esc(p.nombre)}" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                                ${hasAnyImg
+                                    ? `<img src="${esc(effectiveImgSrc)}" alt="${esc(p.nombre)}" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
                                        <div class="hidden text-4xl select-none">📦</div>`
-                                    : `<div class="text-4xl select-none">📦</div>`}
+                                    : (pubDocId
+                                        ? `<img data-pub-img="${esc(pubDocId)}" alt="${esc(p.nombre)}" class="hidden w-full h-full object-cover">
+                                           <div class="text-4xl select-none">📦</div>`
+                                        : `<div class="text-4xl select-none">📦</div>`)}
                                 ${agotado
                                     ? `<span class="absolute top-2 left-2 text-[10px] font-black bg-rose-600 text-white px-2 py-0.5 rounded-full shadow">${esc(t('out_of_stock'))}</span>`
                                     : `<span class="absolute top-2 left-2 text-[10px] font-bold bg-white/90 text-emerald-700 px-2 py-0.5 rounded-full shadow">${esc(t('available'))}</span>`}
@@ -713,6 +740,56 @@
                     </article>
                 `;
             }).join('');
+
+            hydratePublicProductImages();
+        }
+
+        const pubImgMemCache = {};
+        function getCachedPublicImg(docId) {
+            const key = `${storeId}_${docId}`;
+            if (pubImgMemCache[key]) return pubImgMemCache[key];
+            try {
+                const c = localStorage.getItem(`gp_cat_pimg_${key}`);
+                if (c) {
+                    pubImgMemCache[key] = c;
+                    return c;
+                }
+            } catch (_) {}
+            return '';
+        }
+
+        async function hydratePublicProductImages() {
+            const els = document.querySelectorAll('img[data-pub-img]');
+            if (!els.length || !storeId) return;
+            for (let i = 0; i < els.length; i++) {
+                const imgEl = els[i];
+                const docId = imgEl.getAttribute('data-pub-img');
+                if (!docId || imgEl.dataset.loading === '1') continue;
+                imgEl.dataset.loading = '1';
+                const cached = getCachedPublicImg(docId);
+                if (cached) {
+                    imgEl.src = cached;
+                    imgEl.classList.remove('hidden');
+                    if (imgEl.nextElementSibling) imgEl.nextElementSibling.classList.add('hidden');
+                    continue;
+                }
+                getDoc(doc(db, 'public_catalogs', storeId, 'product_images', docId))
+                    .then((snap) => {
+                        if (!snap.exists()) return;
+                        const data = snap.data();
+                        if (data && data.imagen && String(data.imagen).startsWith('data:image/')) {
+                            const key = `${storeId}_${docId}`;
+                            pubImgMemCache[key] = data.imagen;
+                            try { localStorage.setItem(`gp_cat_pimg_${key}`, data.imagen); } catch (_) {}
+                            document.querySelectorAll(`img[data-pub-img="${docId.replace(/"/g, '\"')}"]`).forEach(el => {
+                                el.src = data.imagen;
+                                el.classList.remove('hidden');
+                                if (el.nextElementSibling) el.nextElementSibling.classList.add('hidden');
+                            });
+                        }
+                    })
+                    .catch(() => {});
+            }
         }
 
         function renderCartUI() {
